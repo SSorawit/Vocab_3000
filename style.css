@@ -1,0 +1,179 @@
+/* ล้างค่าเริ่มต้นและตั้งค่าพื้นฐาน */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: #f5f7fb;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+/* ควบคุมขนาดแอปให้อยู่ในสัดส่วนหน้าจอมือถือ */
+.app-container {
+    width: 100%;
+    max-width: 480px; /* ขนาดหน้าจอมือถือทั่วไป */
+    height: 100vh;
+    background-color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+/* ส่วนหัวและ Progress Bar */
+.app-header h1 {
+    font-size: 1.5rem;
+    color: #333;
+    margin-bottom: 10px;
+    text-align: center;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 8px;
+    background-color: #e0e0e0;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.progress {
+    height: 100%;
+    background-color: #4caf50;
+    transition: width 0.3s ease;
+}
+
+.progress-text {
+    font-size: 0.85rem;
+    color: #666;
+    text-align: center;
+    margin-top: 5px;
+}
+
+/* ส่วนแสดงผลการ์ดคำศัพท์ (ใช้เทคนิค 3D Flip) */
+.card-container {
+    flex-grow: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    perspective: 1000px; /* สร้างมิติความลึกสำหรับการพลิก */
+    margin: 20px 0;
+}
+
+.flashcard {
+    width: 100%;
+    height: 80%;
+    max-height: 350px;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.6s;
+    cursor: pointer;
+}
+
+/* เมื่อมีการใส่ class 'flip' ให้หมุนการ์ด 180 องศา */
+.flashcard.flip {
+    transform: rotateY(180deg);
+}
+
+.card-face {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden; /* ซ่อนหน้าจอฝั่งตรงข้ามเมื่อถูกพลิก */
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 30px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+    text-align: center;
+}
+
+/* หน้าแรก (สีน้ำเงินอ่อนสบายตา) */
+.card-front {
+    background-color: #ebf3ff;
+    color: #1e3d59;
+    border: 2px solid #d0e1fd;
+}
+
+.part-of-speech {
+    background-color: #1e3d59;
+    color: #fff;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    margin-bottom: 15px;
+}
+
+.vocab-word {
+    font-size: 2.5rem;
+    margin-bottom: 15px;
+}
+
+.hint {
+    font-size: 0.85rem;
+    color: #888;
+    position: absolute;
+    bottom: 20px;
+}
+
+/* หน้าหลัง (สีเขียวอ่อน/ขาว แสดงคำแปล) */
+.card-back {
+    background-color: #ffffff;
+    color: #333;
+    border: 2px solid #e8f5e9;
+    transform: rotateY(180deg); /* เริ่มต้นให้หันหลังรอไว้ก่อน */
+}
+
+.vocab-meaning {
+    font-size: 1.8rem;
+    color: #2e7d32;
+    margin-bottom: 20px;
+}
+
+.example-sentence {
+    font-size: 1rem;
+    color: #555;
+    line-height: 1.5;
+    background-color: #f9f9f9;
+    padding: 15px;
+    border-radius: 10px;
+}
+
+/* ส่วนของปุ่มกดด้านล่าง */
+.action-buttons {
+    display: flex;
+    gap: 15px;
+}
+
+.btn {
+    flex: 1;
+    padding: 15px;
+    border: none;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.2s;
+}
+
+.btn:active {
+    transform: scale(0.98);
+}
+
+.btn-wrong {
+    background-color: #ffebee;
+    color: #c62828;
+}
+
+.btn-correct {
+    background-color: #e8f5e9;
+    color: #2e7d32;
+}
