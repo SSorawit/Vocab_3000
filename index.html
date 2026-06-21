@@ -1,43 +1,49 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="th">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>TOEIC Flashcard App</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
+    <link rel="stylesheet" href="style.css" />
+  </head>
 
+  <body>
     <div class="app-container">
-        <header class="app-header">
-            <h1>TOEIC 3000</h1>
-            <div class="progress-bar">
-                <div class="progress" style="width: 10%;"></div>
-            </div>
-            <p class="progress-text">คำที่ 1 จาก 3000</p>
-        </header>
+      <header class="app-header">
+        <h1>TOEIC 3000</h1>
+        <div class="progress-bar">
+          <div id="progress-line" class="progress" style="width: 0%"></div>
+        </div>
+        <p id="progress-text" class="progress-text">คำที่ 0 จาก 0</p>
+      </header>
 
-        <main class="card-container">
-            <div class="flashcard" onclick="this.classList.toggle('flip')">
-                <div class="card-face card-front">
-                    <span class="part-of-speech">Noun</span>
-                    <h2 class="vocab-word">Implement</h2>
-                    <p class="hint">แตะเพื่อดูคำแปล</p>
-                </div>
-                <div class="card-face card-back">
-                    <h3 class="vocab-meaning">ดำเนินการ, ทำให้มีผล</h3>
-                    <p class="example-sentence">
-                        <strong>Ex:</strong> The company will <em>implement</em> a new policy next month.
-                    </p>
-                </div>
-            </div>
-        </main>
+      <main class="card-container">
+        <div
+          id="flashcard"
+          class="flashcard"
+          onclick="this.classList.toggle('flip')"
+        >
+          <div class="card-face card-front">
+            <span id="vocab-pos" class="part-of-speech">Noun</span>
+            <h2 id="vocab-word" class="vocab-word">คำศัพท์</h2>
+            <p class="hint">แตะเพื่อดูคำแปล</p>
+          </div>
+          <div class="card-face card-back">
+            <h3 id="vocab-meaning" class="vocab-meaning">คำแปล</h3>
+          </div>
+        </div>
+      </main>
 
-        <footer class="action-buttons">
-            <button class="btn btn-wrong">ยังจำไม่ได้ ❌</button>
-            <button class="btn btn-correct">จำได้แล้ว  </button>
-        </footer>
+      <footer class="action-buttons">
+        <button class="btn btn-wrong" onclick="nextWord(false)">
+          ยังจำไม่ได้ ❌
+        </button>
+        <button class="btn btn-correct" onclick="nextWord(true)">
+          จำได้แล้ว
+        </button>
+      </footer>
+
+      <script src="scripts.js"></script>
     </div>
-
-</body>
+  </body>
 </html>
