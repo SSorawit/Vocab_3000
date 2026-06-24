@@ -1,105 +1,140 @@
-// 1. นำลิงก์ Web App URL ที่ได้จากขั้นตอนที่แล้วมาใส่ที่นี่
-const API_URL = "https://script.google.com/macros/s/AKfycbwJH6-Z0QbJi81AGdFSV9o_UNfl2Lc2aTMnMFdQ1XlinHhI308NkvsXARSinWYmUOxeQQ/exec";
+// 1. ตั้งค่าการเชื่อมต่อกับ Supabase (นำค่ามาจากหน้าเว็บ Supabase ของคุณ)
+const SUPABASE_URL = "https://clswsfkkwoskydanclua.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNsc3dzZmtrd29za3lkYW5jbHVhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNzAzODIsImV4cCI6MjA5Nzg0NjM4Mn0.EyoiUmhEr1_zCZPnCMnN7ypoefQWAPeXQeB2qOGHvzo";
 
-// 2. ตั้งค่าสถานะเริ่มต้นของแอป
-let vocabularyList = []; // เริ่มต้นเป็น Array ว่าง เพื่อรอโหลดข้อมูลจาก Google Sheet
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+// ตัวแปรควบคุม State ของแอป
+let vocabularyList = []; // จะเก็บข้อมูลที่ "รวมร่างแล้ว" พร้อมใช้งาน
 let currentIndex = 0;
 let correctCount = 0;
 
-// 3. ฟังก์ชันดึงข้อมูลจาก Google Sheet (หัวใจหลักของ Phase นี้)
-function fetchVocabulary() {
-    // แสดงข้อความระหว่างรอโหลดข้อมูลบนหน้าจอชั่วคราว
-    document.getElementById("vocab-word").innerText = "กำลังโหลดคำศัพท์...";
-    
-    // ใช้ Fetch API เพื่อไปดึงข้อมูลจาก Google Apps Script
-    fetch(API_URL)
-        .then(response => {
-            if (!response.ok) {
-                throw new Error("เน็ตเวิร์กมีปัญหา ไม่สามารถดึงข้อมูลได้");
-            }
-            return response.json(); // แปลงข้อมูลที่ได้กลับมาเป็น JSON (Array)
-        })
-        .then(data => {
-            vocabularyList = data; // บันทึกข้อมูลคำศัพท์ทั้งหมดลงในตัวแปร
-            
-            // เพิ่มความสนุก: สุ่มคำศัพท์ทีก่อนเริ่มเรียน (ถ้าต้องการลำดับเดิมให้ลบบรรทัดนี้ออก)
-            vocabularyList.sort(() => Math.random() - 0.5);
+// 2. ฟังก์ชันดึงข้อมูลและแปลงร่างข้อมูล (Fetch & Transform)
+async function fetchVocabulary() {
+  document.getElementById("vocab-word").innerText = "กำลังโหลดจาก Database...";
 
-            // เมื่อโหลดข้อมูลเสร็จแล้ว ให้เริ่มแสดงผลการ์ดคำแรกทันที
-            displayCard();
-        })
-        .catch(error => {
-            console.error("Error:", error);
-            document.getElementById("vocab-word").innerText = "โหลดข้อมูลล้มเหลว ❌";
-        });
+  try {
+    // ดึงข้อมูลทั้งหมดจากตาราง vocabulary
+    let { data, error } = await supabaseClient.from("vocabulary").select("*");
+
+    if (error) throw error;
+
+    console.log("จำนวนข้อมูลดิบจาก Supabase:", data.length);
+
+    // === 🌟 เริ่มกระบวนการ รวมร่างคำซ้ำ (Data Grouping) 🌟 ===
+    const grouped = {};
+
+    data.forEach((item) => {
+      // ตัดช่องว่างและแปลงเป็นพิมพ์เล็กพิมพ์ใหญ่ให้ตรงกันเพื่อความแม่นยำในการเช็กคำซ้ำ
+      const wordKey = item.vocab.trim();
+
+      if (!grouped[wordKey]) {
+        // ถ้ายังไม่เคยเจอคำนี้มาก่อน ให้สร้างโครงสร้างหลักรอไว้
+        grouped[wordKey] = {
+          vocab: wordKey,
+          level: item.level,
+          details: [], // อาร์เรย์สำหรับเก็บ POS และความหมายย่อยๆ
+        };
+      }
+
+      // ใส่ POS และ Meaning ของแถวนี้เพิ่มเข้าไปในคำนั้นๆ
+      grouped[wordKey].details.push({
+        pos: item.pos,
+        meaning: item.meaning,
+      });
+    });
+
+    // แปลงจาก Object กลุ่มกลับมาเป็น Array เพื่อเอาไปสุ่มและรันลูปบนแอป
+    vocabularyList = Object.values(grouped);
+    // === 🌟 จบบันทึกการรวมร่างข้อมูล 🌟 ===
+
+    // สุ่มลำดับคำศัพท์เพื่อให้ท้าทายตอนท่อง
+    vocabularyList.sort(() => Math.random() - 0.5);
+
+    // แสดงคำศัพท์คำแรกบนหน้าจอ
+    displayCard();
+  } catch (error) {
+    console.error("เกิดข้อผิดพลาด:", error.message);
+    document.getElementById("vocab-word").innerText = "โหลดข้อมูลล้มเหลว ❌";
+  }
 }
 
-// 4. ฟังก์ชันแสดงข้อมูลคำศัพท์บนการ์ด (เวอร์ชันปรับปรุงตามโครงสร้าง Sheet ของคุณ)
+// 3. ฟังก์ชันแสดงข้อมูลบนหน้าจอ (DOM Manipulation)
 function displayCard() {
-    if (vocabularyList.length === 0) return;
+  if (vocabularyList.length === 0) return;
 
-    const flashcard = document.getElementById("flashcard");
-    const vocabWord = document.getElementById("vocab-word");
-    const vocabPos = document.getElementById("vocab-pos");
-    const vocabMeaning = document.getElementById("vocab-meaning");
-    
-    // เอาตัวแปร vocabExample ออกเพราะในโครงสร้างไม่มีแล้ว
-    
-    flashcard.classList.remove("flip");
+  const flashcard = document.getElementById("flashcard");
+  const vocabWord = document.getElementById("vocab-word");
+  const vocabPos = document.getElementById("vocab-pos");
+  const vocabMeaning = document.getElementById("vocab-meaning");
 
-    const currentData = vocabularyList[currentIndex];
+  // เอา class 'flip' ออกเพื่อให้การ์ดกลับมาอยู่หน้าแรกเสมอเวลาเปลี่ยนคำใหม่
+  flashcard.classList.remove("flip");
 
-    // โค้ด Apps Script จะแปลงหัวคอลัมน์เป็นตัวพิมพ์เล็กและตัดช่องว่างออกอัตโนมัติ
-    // "Vocab" จะกลายเป็น currentData.vocab
-    // "Part of Speech" จะกลายเป็น currentData["part of speech"] (ต้องใช้ก้ามปูเพราะมีช่องว่าง)
-    // "Meaning" จะกลายเป็น currentData.meaning
+  // ดึงข้อมูลคำปัจจุบันตามตัวชี้ currentIndex
+  const currentData = vocabularyList[currentIndex];
 
-    vocabWord.innerText = currentData.vocab || "ไม่มีคำศัพท์";
-    vocabPos.innerText = currentData["part of speech"] || "N/A";
-    vocabMeaning.innerText = currentData.meaning || "ไม่มีคำแปล";
+  // แสดงคำศัพท์หลัก
+  vocabWord.innerText = currentData.vocab;
 
-    updateProgress();
+  let posText = "";
+  let meaningText = "";
+
+  currentData.details.forEach((detail, index) => {
+    // 🌟 ใส่ || "N/A" เพื่อที่ว่าถ้าข้อมูลใน DB เป็น null หน้าจอจะยังรันได้ไม่พัง
+    const currentPos = detail.pos ? detail.pos.trim() : "N/A";
+    const currentMeaning = detail.meaning
+      ? detail.meaning.trim()
+      : "ไม่พบความหมาย";
+
+    posText += (index > 0 ? " / " : "") + currentPos;
+    meaningText += `<div style="margin-bottom: 10px;"><strong>(${currentPos})</strong> ${currentMeaning}</div>`;
+  });
+
+  vocabPos.innerText = posText;
+  vocabMeaning.innerHTML = meaningText;
+  updateProgress();
 }
 
-// 5. ฟังก์ชันอัปเดตแถบความคืบหน้า
+// 4. ฟังก์ชันอัปเดตแถบความคืบหน้า (Progress Bar)
 function updateProgress() {
-    const progressText = document.getElementById("progress-text");
-    const progressLine = document.getElementById("progress-line");
+  const progressText = document.getElementById("progress-text");
+  const progressLine = document.getElementById("progress-line");
 
-    const total = vocabularyList.length;
-    const currentWordNumber = currentIndex + 1;
+  const total = vocabularyList.length;
+  const currentWordNumber = currentIndex + 1;
 
-    progressText.innerText = `คำที่ ${currentWordNumber} จาก ${total}`;
+  progressText.innerText = `คำที่ ${currentWordNumber} จาก ${total}`;
 
-    const progressPercent = (currentWordNumber / total) * 100;
-    progressLine.style.width = `${progressPercent}%`;
+  const progressPercent = (currentWordNumber / total) * 100;
+  progressLine.style.width = `${progressPercent}%`;
 }
 
-// 6. ฟังก์ชันควบคุมการกดปุ่ม "จำได้" หรือ "ยังจำไม่ได้"
+// 5. ฟังก์ชันทำงานเมื่อกดปุ่ม "จำได้" หรือ "ยังจำไม่ได้"
 function nextWord(isCorrect) {
-    if (vocabularyList.length === 0) return;
+  if (vocabularyList.length === 0) return;
 
-    if (isCorrect) {
-        correctCount++;
-    }
+  if (isCorrect) {
+    correctCount++;
+  }
 
-    currentIndex++;
+  currentIndex++;
 
-    if (currentIndex < vocabularyList.length) {
-        displayCard();
-    } else {
-        showSummary();
-    }
+  if (currentIndex < vocabularyList.length) {
+    displayCard();
+  } else {
+    showSummary();
+  }
 }
 
-// 7. ฟังก์ชันแสดงหน้าสรุปคะแนนตอนจบ
+// 6. ฟังก์ชันแสดงหน้าสรุปตอนจบ
 function showSummary() {
-    const total = vocabularyList.length;
-    const container = document.querySelector(".app-container");
-    
-    container.innerHTML = `
+  const total = vocabularyList.length;
+  const container = document.querySelector(".app-container");
+
+  container.innerHTML = `
         <div style="text-align: center; margin: auto; padding: 20px; width: 100%;">
-            <h2 style="font-size: 2rem; color: #1e3d59; margin-bottom: 20px;">เก่งมาก ท่องครบแล้ว! 🎉</h2>
+            <h2 style="font-size: 2rem; color: #1e3d59; margin-bottom: 20px;">จบการฝึกซ้อม! 🎉</h2>
             <p style="font-size: 1.2rem; margin-bottom: 10px;">คุณจำคำศัพท์ได้ทั้งหมด</p>
             <h1 style="font-size: 4rem; color: #4caf50; margin-bottom: 20px;">${correctCount} / ${total}</h1>
             <button onclick="location.reload()" class="btn btn-correct" style="width: 100%;">เริ่มใหม่อีกครั้ง</button>
@@ -107,5 +142,5 @@ function showSummary() {
     `;
 }
 
-// 🚀 สั่งเริ่มต้นระบบด้วยการไปดึงข้อมูลจาก API ของ Google Sheet
+// 🚀 รันฟังก์ชันดึงข้อมูลทันทีที่เปิดแอป
 fetchVocabulary();
