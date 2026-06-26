@@ -1,16 +1,81 @@
 <!doctype html>
 <html lang="th">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>TOEIC Flashcard App</title>
-    <link rel="stylesheet" href="style.css" />
-  </head>
 
-  <body>
-    <div class="app-container">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOEIC Flashcard App</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <div class="app-container">
+
+    <div id="lobby-screen" class="screen">
       <header class="app-header">
         <h1>TOEIC 3000</h1>
+        <p class="subtitle">เตรียมพร้อมสอบด้วยมินิแฟลชคาร์ดอัจฉริยะ</p>
+      </header>
+
+      <main class="lobby-main">
+        <div class="setup-group">
+          <label>🎮 เลือกรูปแบบการเรียนรู้</label>
+          <div class="mode-options">
+            <div class="mode-card active" id="mode-flashcard" onclick="selectMode('flashcard')">
+              <div class="mode-icon">📇</div>
+              <div class="mode-info">
+                <h3>Flashcard</h3>
+                <p>ท่องจำสลับหน้าการ์ด 3D พร้อมระบบเช็กคะแนน</p>
+              </div>
+            </div>
+
+            <div class="mode-card disabled" id="mode-typing">
+              <div class="badge-coming">Soon</div>
+              <div class="mode-icon">⌨️</div>
+              <div class="mode-info">
+                <h3>Type-In Game</h3>
+                <p>เกมพิมพ์เติมคำศัพท์สะกดคำให้ถูกต้อง</p>
+              </div>
+            </div>
+
+            <div class="mode-card disabled" id="mode-quiz">
+              <div class="badge-coming">Soon</div>
+              <div class="mode-icon">🎯</div>
+              <div class="mode-info">
+                <h3>4 Choices Quiz</h3>
+                <p>มินิเกมทดสอบความหมาย จับเวลาท้าทาย</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="setup-group">
+          <label for="level-select">🎯 เลือกระดับเป้าหมายของคุณ</label>
+          <select id="level-select" class="form-control">
+            <option value="ALL">ทั้งหมด (3,000+ คำ)</option>
+            <option value="A1">ระดับเริ่มต้น (A1)</option>
+            <option value="A2">ระดับทั่วไป (A2)</option> <option value="B1">ระดับกลาง (B1)</option>
+            <option value="B2">ระดับสูง (B2)</option>
+          </select>
+        </div>
+
+        <div class="setup-group">
+          <label for="limit-select">📦 จำนวนคำศัพท์ต่อรอบ</label>
+          <select id="limit-select" class="form-control">
+            <option value="10">10 คำ (ฝึกด่วน)</option>
+            <option value="20" selected>20 คำ (กำลังพอดี)</option>
+            <option value="50">50 คำ (จัดเต็ม)</option>
+            <option value="ALL">ฝึกทั้งหมดในระดับนั้น</option>
+          </select>
+        </div>
+
+        <button class="btn btn-start" onclick="startGame()">เริ่มฝึกซ้อมเลย 🚀</button>
+      </main>
+    </div>
+
+    <div id="game-screen" class="screen hidden">
+      <header class="app-header">
+        <button class="btn-back" onclick="backToLobby()">⬅️ ออก</button>
         <div class="progress-bar">
           <div id="progress-line" class="progress" style="width: 0%"></div>
         </div>
@@ -18,11 +83,7 @@
       </header>
 
       <main class="card-container">
-        <div
-          id="flashcard"
-          class="flashcard"
-          onclick="this.classList.toggle('flip')"
-        >
+        <div id="flashcard" class="flashcard" onclick="this.classList.toggle('flip')">
           <div class="card-face card-front">
             <span id="vocab-pos" class="part-of-speech">Noun</span>
             <h2 id="vocab-word" class="vocab-word">คำศัพท์</h2>
@@ -35,19 +96,16 @@
       </main>
 
       <footer class="action-buttons">
-        <button class="btn btn-wrong" onclick="nextWord(false)">
-          ยังจำไม่ได้ ❌
-        </button>
-        <button class="btn btn-correct" onclick="nextWord(true)">
-          จำได้แล้ว
-        </button>
+        <button class="btn btn-wrong" onclick="nextWord(false)">ยังจำไม่ได้ ❌</button>
+        <button class="btn btn-correct" onclick="nextWord(true)">จำได้แล้ว</button>
       </footer>
-
-      
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="scripts.js"></script>
     </div>
 
-  </body>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="scripts.js"></script>
+
+</body>
 
 </html>
