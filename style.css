@@ -17,14 +17,14 @@ body {
 /* ควบคุมขนาดแอปให้อยู่ในสัดส่วนหน้าจอมือถือ */
 .app-container {
   width: 100%;
-  max-width: 480px; /* ขนาดหน้าจอมือถือทั่วไป */
+  max-width: 480px;
   height: 100vh;
   background-color: #ffffff;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
   padding: 20px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  overflow-y: auto; /* เผื่อหน้า Lobby มีเนื้อหายาวเกินจอในอนาคต จะได้เลื่อนขึ้นลงได้ */
 }
 
 /* ส่วนหัวและ Progress Bar */
@@ -178,4 +178,160 @@ body {
 .btn-correct {
   background-color: #e8f5e9;
   color: #2e7d32;
+}
+
+/* --- Screen Controller --- */
+.screen {
+  width: 100%;
+  height: 100%; /* 🌟 บังคับให้หน้าจอย่อยขยายเต็มพื้นที่ของ app-container */
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between; /* 🌟 สั่งให้ดันปุ่มไปไว้ล่างสุด และการ์ดอยู่ตรงกลางเหมือนเดิม */
+  transition: all 0.3s ease;
+}
+
+.screen.hidden {
+  display: none !important;
+}
+
+/* --- Lobby Styles --- */
+.subtitle {
+  color: #666;
+  font-size: 0.95rem;
+  margin-top: 5px;
+}
+.lobby-main {
+  margin: 30px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.setup-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.setup-group label {
+  font-weight: bold;
+  color: #1e3d59;
+  font-size: 1rem;
+}
+.form-control {
+  padding: 12px;
+  border: 2px solid #e0e0e0;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 1rem;
+  background-color: #fff;
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+.form-control:focus {
+  border-color: #1e3d59;
+}
+.btn-start {
+  background-color: #ffc13b;
+  color: #1e3d59;
+  font-size: 1.2rem;
+  font-weight: bold;
+  padding: 15px;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  margin-top: 10px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  transition: transform 0.1s;
+}
+.btn-start:active {
+  transform: scale(0.98);
+}
+.btn-back {
+  background: none;
+  border: none;
+  color: #1e3d59;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  align-self: flex-start;
+  margin-bottom: 10px;
+}
+
+/* --- Mode Selection UI Styles --- */
+.mode-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 5px;
+}
+
+.mode-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 15px;
+  background-color: #f8f9fa;
+  border: 2px solid #e0e0e0;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.mode-card:hover:not(.disabled) {
+  border-color: #1e3d59;
+  background-color: #f1f5f9;
+}
+
+.mode-card.active {
+  border-color: #1e3d59;
+  background-color: #e8f0fe;
+  box-shadow: 0 4px 12px rgba(30, 61, 89, 0.08);
+}
+
+.mode-card.active h3 {
+  color: #1e3d59;
+}
+
+.mode-icon {
+  font-size: 1.8rem;
+}
+
+.mode-info h3 {
+  margin: 0 0 4px 0;
+  font-size: 1.05rem;
+  color: #333;
+}
+
+.mode-info p {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #666;
+  line-height: 1.3;
+}
+
+/* ควบคุมสไตล์โหมดที่ยังไม่พร้อมใช้งาน (Disabled / Blocked) */
+.mode-card.disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  background-color: #f1f1f1;
+  border-style: dashed; /* ทำเส้นประเพื่อให้ดูเป็นทางเลือกที่ยังไม่เปิด */
+}
+
+.badge-coming {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  background-color: #ffc13b;
+  color: #1e3d59;
+  font-size: 0.68rem;
+  font-weight: bold;
+  padding: 2px 8px;
+  border-radius: 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+#lobby-screen {
+  justify-content: flex-start; /* หน้า Lobby ให้เรียงจากบนลงล่างตามปกติ */
 }
