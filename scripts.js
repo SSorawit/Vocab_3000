@@ -1,6 +1,6 @@
 // 1. ตั้งค่าการเชื่อมต่อกับ Supabase
-const SUPABASE_URL = "https://clswsfkkwoskydanclua.supabase.co";
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNsc3dzZmtrd29za3lkYW5jbHVhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIyNzAzODIsImV4cCI6MjA5Nzg0NjM4Mn0.EyoiUmhEr1_zCZPnCMnN7ypoefQWAPeXQeB2qOGHvzo";
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
+const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -8,9 +8,9 @@ const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 let vocabularyList = []; 
 let currentIndex = 0;
 let correctCount = 0;
-let currentMode = "flashcard"; // 🌟 สเตทสำหรับสลับโหมดการเล่น (เริ่มต้นที่แฟลชคาร์ด)
+let currentMode = "flashcard"; // สเตทสำหรับสลับโหมดการเล่น (เริ่มต้นที่แฟลชคาร์ด)
 
-// 🌟 ฟังก์ชันจัดการเลือกโหมดการเล่นที่หน้า Lobby
+// ฟังก์ชันจัดการเลือกโหมดการเล่นที่หน้า Lobby
 function selectMode(modeName) {
   // ลบคลาส active ออกจากปุ่มอื่นทั้งหมดก่อน
   document.querySelectorAll('.mode-card').forEach(card => card.classList.remove('active'));
@@ -91,7 +91,7 @@ async function fetchVocabulary(targetLevel, targetLimit) {
     console.log(`[Game Router] โหมด: ${currentMode} | คลังศัพท์ในรอบนี้: ${vocabularyList.length} คำ`);
 
     // ===============================================================
-    // 🌟 โครงสร้างควบคุมสลับสเตทมินิเกมแต่ละโหมด (Game Mode Router) 🌟
+    // โครงสร้างควบคุมสลับสเตทมินิเกมแต่ละโหมด (Game Mode Router) 
     // ===============================================================
     switch(currentMode) {
       case "flashcard":
@@ -102,14 +102,14 @@ async function fetchVocabulary(targetLevel, targetLimit) {
         break;
 
       case "typing":
-        // 🛠️ แผนในอนาคต: ซ่อน Lobby และ สั่งเปิดสክริปต์มินิเกมพิมพ์เติมคำตรงนี้
+        // แผนในอนาคต: ซ่อน Lobby และ สั่งเปิดสክริปต์มินิเกมพิมพ์เติมคำตรงนี้
         // document.getElementById("lobby-screen").classList.add("hidden");
         // document.getElementById("typing-screen").classList.remove("hidden");
         // startTypingGame(); 
         break;
 
       case "quiz":
-        // 🛠️ แผนในอนาคต: ซ่อน Lobby และ สั่งเปิดสคริปต์มินิเกมสี่ตัวเลือกตรงนี้
+        // แผนในอนาคต: ซ่อน Lobby และ สั่งเปิดสคริปต์มินิเกมสี่ตัวเลือกตรงนี้
         // document.getElementById("lobby-screen").classList.add("hidden");
         // document.getElementById("quiz-screen").classList.remove("hidden");
         // startQuizGame();
@@ -204,3 +204,8 @@ function backToLobby() {
     location.reload();
   }
 }
+
+window.selectMode = selectMode;
+window.startGame = startGame;
+window.nextWord = nextWord;
+window.backToLobby = backToLobby;
